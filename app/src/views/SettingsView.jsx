@@ -1,5 +1,5 @@
 import DailyPreferences from '../components/DailyPreferences'
-import { Route, ChevronRight, Lock, Users, Globe, MapPin, Gauge, Award, Moon, Bell, RotateCcw, Eye, Shuffle } from 'lucide-react'
+import { Route, ChevronRight, Lock, Users, Globe, MapPin, Gauge, Award, Moon, Bell, RotateCcw, Shuffle } from 'lucide-react'
 import ScreenHeader from '../components/ScreenHeader'
 import PrivacyPreviewCard from '../components/ui/PrivacyPreviewCard'
 import { t } from '../i18n'
@@ -12,7 +12,7 @@ const sharing = [['showMap', MapPin], ['showPerf', Gauge], ['showBadges', Award]
 const row = 'flex min-h-12 w-full items-center gap-2.5 px-3 text-sm font-medium'
 const group = 'overflow-hidden rounded-3xl border border-base-300/70 bg-base-100 shadow-sm'
 
-export default function SettingsView({ preview, dailyOpen }) {
+export default function SettingsView({ dailyOpen }) {
   const [state, actions] = useAppStore()
   const { privacy, notifications } = state
   const index = audiences.findIndex(([id]) => id === privacy.visibility)
@@ -52,10 +52,7 @@ export default function SettingsView({ preview, dailyOpen }) {
             <Toggle key={key} icon={Icon} label={key} checked={privacy[key]} disabled={index === 0}
               onChange={value => actions.updatePrivacy({ [key]: value })} />
           ))}
-          <a href="#/settings/preview" className="mx-2 mt-1 flex min-h-11 items-center gap-2.5 rounded-full bg-secondary px-3 text-sm font-bold text-secondary-content motion-safe:active:scale-[0.98]">
-            <Eye size={17} /> {t('settings.preview.' + privacy.visibility)}
-            <ChevronRight className="ml-auto" size={16} />
-          </a>
+          <PrivacyPreviewCard state={state} />
         </Section>
         <div className={group}>
           <Toggle standalone icon={Moon} label="darkMode" checked={state.theme === 'georun-dark'} onChange={actions.toggleTheme} />
@@ -71,7 +68,6 @@ export default function SettingsView({ preview, dailyOpen }) {
           <button className={row + ' text-error'} onClick={() => reset(false)}><RotateCcw size={16} />{t('flow.clear')}</button>
         </Section>
       </div>
-      {preview && <PrivacyPreviewCard state={state} />}
     </div>
   )
 }

@@ -5,10 +5,11 @@ import { useAppStore } from '../../store/useAppStore'
 import { getRoute } from '../../utils/routes'
 import { formatKm, formatEstimate, formatDate, formatDuration } from '../../utils/format'
 
-export default function RouteCard({ route, activity, friend, author }) {
+export default function RouteCard({ route, activity, friend, author, today, preview = false }) {
   const [state, actions] = useAppStore()
   const track = friend?.demoPrivacy?.showMap === false ? null : route ?? getRoute(activity.routeId, state.tracks)
-  const hiddenMap = friend && !track
+  const hiddenMap = (friend || preview) && !track
+  const readOnly = preview || hiddenMap
   const saved = track && state.savedRouteIds.includes(track.id)
   const title = author ?? activity?.routeName ?? track?.name
   const subtitle = activity ? formatDate(activity.date)
@@ -16,13 +17,13 @@ export default function RouteCard({ route, activity, friend, author }) {
   const time = activity
     ? activity.durationSec == null ? t('friends.hiddenStats') : formatDuration(activity.durationSec)
     : '~' + formatEstimate(track.estimatedSec)
-  const href = activity && !friend ? `#/activity/${activity.id}` : track && `#/route/${track.id}`
-  const Card = hiddenMap ? 'div' : 'a'
+  const href = activity && !friend ? `#/activity/${activity.id}` : track && `#/${today ? 'today' : 'route'}/${track.id}`
+  const Card = readOnly ? 'div' : 'a'
 
   return (
     <div className="relative rounded-3xl border border-base-300/70 bg-base-100 shadow-sm">
-      <Card href={hiddenMap ? undefined : href}
-        className={`flex items-center gap-3 rounded-3xl py-2.5 pl-3.5 pr-2.5 ${hiddenMap ? '' : 'motion-safe:transition-transform active:scale-[0.98]'}`}>
+      <Card href={readOnly ? undefined : href}
+        className={`flex items-center gap-3 rounded-3xl py-2.5 pl-3.5 pr-2.5 ${readOnly ? '' : 'motion-safe:transition-transform active:scale-[0.98]'}`}>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-extrabold">{title}</p>
           {subtitle && <p className="truncate text-[11px] leading-3.5 text-base-content/65">{subtitle}</p>}
@@ -44,7 +45,7 @@ export default function RouteCard({ route, activity, friend, author }) {
         {hiddenMap ? <Lock size={18} aria-label={t('friends.privateRoute')} /> : track &&
           <MiniRouteMap path={activity?.path ?? track.path} fountains={track.fountains} className="size-[68px] rounded-2xl" />}
       </Card>
-      {track && (
+      {track && !preview && (
         <button type="button" onClick={() => actions.toggleSavedRoute(track.id)}
           className="absolute right-0 top-0 grid size-11 place-items-center rounded-full motion-safe:transition-transform active:scale-90"
           aria-pressed={saved} aria-label={t('routes.favorite') + ' · ' + title}>

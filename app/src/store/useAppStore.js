@@ -12,7 +12,7 @@ import {
 import { withDemoActivities } from '../utils/demoFriends'
 import { t } from '../i18n'
 import { recordActivity } from '../utils/activities'
-import { generateRoute, getRoute, pickRoute } from '../utils/routes'
+import { dailyRouteId, generateRoute, getRoute, pickRoute } from '../utils/routes'
 
 // Version 4 was the last demo-only format.
 const STORAGE_KEY = 'georun:state'
@@ -26,6 +26,7 @@ const createInitialState = (demo = false) => ({
   profile: demo ? USER : null, tracks: {},
   version: VERSION,
   theme: initialTheme(),
+  routeDay: new Date().toDateString(),
   routeId: demo ? DEFAULT_PREFS.routeId : null,
   prefs: { distanceKm: 5, lighting: false, fountains: false, sidewalkOnly: false },
   routeDraft: null,
@@ -68,7 +69,11 @@ function load() {
         ...saved,
         preferencesSet: saved.preferencesSet ?? Boolean(saved.profile || base.profile),
         prefs: { ...base.prefs, ...saved.prefs },
-        routeDraft: validDraft(saved.routeDraft, saved.tracks) ? saved.routeDraft : null,
+        routeDraft: validDraft(saved.routeDraft, saved.tracks) ? {
+          initialSidewalk: saved.prefs?.sidewalkOnly ?? false,
+          source: saved.routeDraft.generated ? 'generated' : 'route',
+          ...saved.routeDraft,
+        } : null,
         version: VERSION,
         privacy: normalizePrivacy({ ...base.privacy, ...saved.privacy }),
         friends: (saved.friends ?? base.friends).map(friend => {
@@ -112,9 +117,16 @@ const subscribe = (fn) => {
 export const actions = {
   toggleTheme: () => setState((s) => ({ theme: s.theme === 'georun-dark' ? 'georun-light' : 'georun-dark' })),
 
-  editRoute(route, generated) {
+  refreshDay() {
+    const now = new Date()
+    if (state.routeDay !== now.toDateString()) {
+      setState({ routeId: dailyRouteId(state, now), routeDay: now.toDateString() })
+    }
+  },
+
+  editRoute(route, source) {
     setState({ routeDraft: {
-      routeId: route.id, generated,
+      routeId: route.id, source, initialSidewalk: state.prefs.sidewalkOnly,
       distanceKm: Math.min(10, Math.max(2, Math.round(route.distanceKm * 10) / 10)),
       lighting: 'neutral',
       fountains: 'neutral',
@@ -133,7 +145,14 @@ export const actions = {
   regenerateRoute() {
     const draft = state.routeDraft
     const result = pickRoute(getRoute(draft.routeId, state.tracks), draft)
-    setState({ routeDraft: null, routeId: draft.generated || !state.profile ? state.routeId : result.route.id })
+    const { route } = result
+    setState({
+      routeDraft: null,
+      ...(route.id.startsWith('variant-') && { tracks: { ...state.tracks, [route.id]: route } }),
+      ...(draft.source === 'today' && state.profile && {
+        routeId: route.id, routeDay: new Date().toDateString(),
+      }),
+    })
     return result
   },
 
@@ -156,7 +175,7 @@ export const actions = {
 
   configure(prefs, name) {
     const profile = name ? { name, initials: name[0].toUpperCase() } : state.profile
-    setState({ profile, prefs, preferencesSet: true, routeId: profile ? generateRoute(prefs).id : null })
+    setState({ profile, prefs, preferencesSet: true, routeDay: new Date().toDateString(), routeId: profile ? generateRoute(prefs).id : null })
   },
 
   saveLastRun() {

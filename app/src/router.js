@@ -14,8 +14,7 @@ function initialPage() {
   const path = pathFromUrl()
   const saved = history.state?.geoRun
   if (saved?.path === path) return saved
-  const parents = path === '/settings/preview' ? ['/profile', '/settings']
-    : path === '/settings' ? ['/profile']
+  const parents = path === '/settings/preview' || path === '/settings' ? ['/profile']
     : path.startsWith('/friend/') ? ['/friends']
     : path === '/run/free' ? ['/runs'] : []
   const paths = path === '/' ? ['/'] : ['/', ...parents, path]
@@ -73,7 +72,7 @@ function onTraversal() {
   let page = history.state?.geoRun
   if (page?.key === current.key && path === current.path) return
   // Back dismisses an open editor before leaving its preview.
-  if (/^\/(route|generated)\//.test(current.path) && page?.depth < current.depth &&
+  if (/^\/(route|generated|today)\//.test(current.path) && page?.depth < current.depth &&
       actions.cancelEdit(current.path.split('/')[2])) {
     write(current, false)
     return

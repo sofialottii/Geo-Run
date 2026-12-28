@@ -17,8 +17,10 @@ export default function EnvStatRow({ lightingPct, fountains, air, trafficPct, dr
 function MetricPill({ name, icon: Icon, value, prominent, preference, onToggle, delta }) {
   function control(direction, Symbol) {
     const active = preference === direction
+    const atLimit = direction === 'less' ? parseInt(value, 10) === 0
+      : name === 'lighting' && parseInt(value, 10) === 100
     return (
-      <button type="button" aria-label={t(`routes.${direction}.${name}`)} aria-pressed={active}
+      <button disabled={atLimit && !active} type="button" aria-label={t(`routes.${direction}.${name}`)} aria-pressed={active}
         onClick={() => onToggle(name, direction)}
         className={`btn min-h-11 w-full rounded-xl motion-safe:active:scale-95 ${active ? 'btn-primary' : 'btn-ghost'}`}>
         <Symbol size={19} />
@@ -33,7 +35,7 @@ function MetricPill({ name, icon: Icon, value, prominent, preference, onToggle, 
       <span className={prominent ? 'text-sm' : 'text-xs font-bold'}>{value}</span>
       <span className="text-[10px] font-medium">{t(preference && name === 'lighting' ? 'routes.lightShort' : `routes.${name}`)}</span>
       {delta !== undefined && delta !== 0 && (
-        <span className="text-[10px]">{delta > 0 && '+'}{delta} {name === 'lighting' && t('routes.points')}</span>
+        <span className="text-[10px]">{delta > 0 && '+'}{delta}{name === 'lighting' && '%'}</span>
       )}
       {preference && control('less', Minus)}
     </div>

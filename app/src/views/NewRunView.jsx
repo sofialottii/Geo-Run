@@ -12,7 +12,7 @@ const FILTERS = ['all', 'lit']
 export default function NewRunView() {
   const [state] = useAppStore()
   const [filter, setFilter] = useState('all')
-  const recommended = getRoute(state.routeId)
+  const recommended = getRoute(state.routeId, state.tracks)
 
   const routes = state.savedRouteIds.map(id => getRoute(id, state.tracks))
     .filter(route => route && (filter !== 'lit' || route.lightingPct >= 85))
@@ -20,6 +20,7 @@ export default function NewRunView() {
   return (
     <div>
       <ScreenHeader
+        showLogo
         title={t('newRun.header')}
         right={
           <a href="#/profile" className="btn btn-ghost btn-circle size-11" aria-label={t('profile.title')}>
@@ -31,7 +32,7 @@ export default function NewRunView() {
       <div className="space-y-5 px-5 pt-2">
         {recommended && <section className="space-y-2">
           <h2 className="text-xs font-bold tracking-wider uppercase text-base-content/55">{t('newRun.recommended')}</h2>
-          <RouteCard route={recommended} />
+          <RouteCard route={recommended} today />
         </section>}
 
         <RunActions />

@@ -9,19 +9,19 @@ import { t } from '../i18n'
 import { navigate } from '../router'
 import { useAppStore } from '../store/useAppStore'
 import { formatKm, formatEstimate } from '../utils/format'
-import { getRoute, togglePreference } from '../utils/routes'
+import { getRoute, routeChanged, togglePreference } from '../utils/routes'
 
 function preferenceLabel(draft, key) {
   return t(`routes.${draft[key]}.${key}`)
 }
 
-export default function RouteDetailView({ routeId, generated }) {
+export default function RouteDetailView({ routeId, source = 'route' }) {
   const [state, actions] = useAppStore()
   const [feedback, setFeedback] = useState(null)
   const [padding, setPadding] = useState(280)
   const route = getRoute(routeId, state.tracks)
   const saved = state.savedRouteIds.includes(route?.id)
-  const draft = state.routeDraft?.routeId === route?.id ? state.routeDraft : null
+  const draft = state.routeDraft?.source === source && state.routeDraft.routeId === routeId ? state.routeDraft : null
   const result = feedback?.route.id === route?.id ? feedback : null
 
   useEffect(() => {
@@ -35,7 +35,7 @@ export default function RouteDetailView({ routeId, generated }) {
   function regenerate() {
     const choice = actions.regenerateRoute()
     setFeedback({ ...choice, draft })
-    navigate((generated ? '/generated/' : '/route/') + choice.route.id, { replace: true })
+    navigate(`/${source}/${choice.route.id}`, { replace: true })
   }
 
   function start() {
@@ -73,7 +73,7 @@ export default function RouteDetailView({ routeId, generated }) {
               </p>
             </div>
             <button className="btn btn-circle size-11 bg-base-200" aria-label={t('routes.edit')}
-              onClick={() => { setFeedback(null); actions.editRoute(route, generated) }}>
+              onClick={() => { setFeedback(null); actions.editRoute(route, source) }}>
               <Pencil size={17} />
             </button>
           </div>
@@ -100,7 +100,7 @@ export default function RouteDetailView({ routeId, generated }) {
           </div>
         )}
         {result && <ResultNotice result={result} />}
-        <button className="btn btn-primary btn-block min-h-12 rounded-2xl" onClick={draft ? regenerate : start}>
+        <button className="btn btn-primary btn-block min-h-12 rounded-2xl" disabled={!!draft && !routeChanged(route, draft)} onClick={draft ? regenerate : start}>
           {draft ? <RefreshCw size={16} /> : <Play size={16} fill="currentColor" />}
           {t(draft ? 'routes.regenerate' : 'routes.start')}
         </button>
@@ -110,14 +110,11 @@ export default function RouteDetailView({ routeId, generated }) {
 }
 
 function ResultNotice({ result }) {
-  const { route, draft, gap, missed, sidewalkMiss } = result
-  const unmet = missed.map((key) => preferenceLabel(draft, key))
-  if (sidewalkMiss) unmet.push(t('routes.sidewalk'))
+  const { route, draft, gap } = result
   return (
     <div role="status" className="space-y-1 text-xs">
-      <p className="font-bold">{t(route.id === draft.routeId ? 'routes.same' : 'routes.updated')}</p>
+      <p className="font-bold">{t('routes.updated')}</p>
       {gap > 0 && <p>{t('routes.gap', { requested: formatKm(draft.distanceKm), actual: formatKm(route.distanceKm) })}</p>}
-      {unmet.length > 0 && <p>{t('routes.missed')} · {unmet.join(' · ')}</p>}
     </div>
   )
 }

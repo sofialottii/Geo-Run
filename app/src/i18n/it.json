@@ -98,10 +98,7 @@
     },
     "hint": "Usa + o − rispetto al percorso attuale.",
     "updated": "Percorso aggiornato",
-    "same": "Il percorso attuale è già il più adatto alle tue preferenze.",
     "gap": "Richiesti {requested} km, proposti {actual} km.",
-    "missed": "Preferenze non soddisfatte",
-    "points": "punti",
     "lightShort": "Luce",
     "sidewalkHint": "Almeno il 90% su marciapiede"
   },

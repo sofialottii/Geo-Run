@@ -9,7 +9,7 @@ import { getRoute } from '../utils/routes'
 
 export default function HomeView() {
   const [state] = useAppStore()
-  const route = getRoute(state.routeId)
+  const route = getRoute(state.routeId, state.tracks)
   const friendLatest = state.friends.flatMap((f) =>
     f.sharedActivities.slice(0, 1).map((a) => ({ ...a, friend: f, title: f.name })),
   )
@@ -21,6 +21,7 @@ export default function HomeView() {
   return (
     <div>
       <ScreenHeader
+        showLogo
         title={t('app.name')}
         right={
           <a href="#/profile" className="btn btn-ghost btn-circle size-11" aria-label={t('profile.title')}>
@@ -36,7 +37,7 @@ export default function HomeView() {
         </div>
 
         {route ? <a
-          href={`#/route/${route.id}`}
+          href={`#/today/${route.id}`}
           className="block rounded-3xl bg-primary p-5 text-primary-content shadow-xl transition-transform duration-200 active:scale-[0.98]"
         >
           <div className="flex items-center justify-between">
