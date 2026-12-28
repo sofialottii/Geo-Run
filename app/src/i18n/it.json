@@ -1,4 +1,28 @@
 {
+  "flow": {
+    "generate": "Genera percorso libero",
+    "continue": "Salva e continua",
+    "setup": "Configura il tuo profilo",
+    "edit": "Preferenze giornaliere",
+    "name": "Nome",
+    "lighting": "Preferisco percorsi illuminati",
+    "fountains": "Preferisco percorsi con fontanelle",
+    "sidewalkOnly": "Solo marciapiedi",
+    "friends": "Configura il profilo per aggiungere amici.",
+    "start": "Inizia la tua prima corsa",
+    "empty": "Le tue corse appariranno qui.",
+    "all": "Vedi tutte",
+    "activity": "Attività",
+    "repeat": "Inizia questo percorso",
+    "demo": "Ripristina demo con amici e percorsi",
+    "clear": "Riparti da zero",
+    "confirm": "I dati locali verranno sostituiti. Continuare?",
+    "saved": "Usa la stella per salvare un percorso.",
+    "missing": "Questo contenuto non è più disponibile.",
+    "short": "Traccia troppo breve per ripetere il percorso.",
+    "guest": "Esplora i percorsi o registra la tua corsa libera.",
+    "history": "Le tue attività"
+  },
   "app": {
     "name": "GeoRun",
     "subtitle": "La tua prossima corsa, a partire dal tempo che hai."
@@ -124,13 +148,15 @@
     "empty": "Nessuna corsa da riepilogare"
   },
   "friends": {
+    "demoGenerate": "Genera attività demo",
+    "privateTitle": "Corsa condivisa",
+    "hiddenStats": "Prestazioni nascoste",
+    "privateRoute": "Il percorso completo non è condiviso.",
     "header": "Amici",
-    "search": "Cerca un amico...",
+    "search": "Cerca o aggiungi un amico",
     "count": "Amici trovati: {n}",
     "newActivity": "Nuove attività",
-    "add": "Aggiungi amico",
-    "addPlaceholder": "Nome amico",
-    "addConfirm": "Aggiungi",
+    "add": "Aggiungi {name}",
     "badgesVisible": "{n} badge visibili",
     "shared": "Attività condivise",
     "remove": "Rimuovi dagli amici",
@@ -143,10 +169,10 @@
     "title": "Profilo",
     "friendsCount": "{n} amici",
     "badges": "Badge",
-    "badgesHidden": "Nascosti dalle impostazioni privacy",
     "history": "Attività recenti",
     "settings": "Impostazioni",
-    "empty": "Nessuna corsa salvata"
+    "empty": "Nessuna corsa salvata",
+    "noBadges": "Nessun badge ottenuto"
   },
   "badges": {
     "streak-3": "Costanza",
@@ -159,28 +185,29 @@
   "settings": {
     "header": "Impostazioni",
     "privacySection": "Privacy e condivisione",
-    "privacyHint": "Vale per tutte le tue corse e i badge.",
     "visibility": {
       "onlyMe": "Solo io",
-      "friends": "Amici stretti",
+      "friends": "Amici",
       "public": "Pubblico"
     },
-    "showMap": "Mostra mappa percorso",
-    "showPerf": "Mostra passo e FC",
-    "hideEndpoints": "Nascondi inizio e fine",
-    "showBadges": "Mostra badge agli amici",
-    "preview": "Anteprima live",
-    "mapHidden": "Mappa nascosta",
-    "endpointsMasked": "Inizio/fine oscurati",
-    "perfHidden": "Passo e FC nascosti",
+    "showMap": "Percorso",
+    "showPerf": "Prestazioni",
+    "showBadges": "Badge",
+    "preview": {
+      "onlyMe": "Visibile solo a te",
+      "friends": "Anteprima per gli amici",
+      "public": "Anteprima pubblica"
+    },
     "appearance": "Aspetto",
     "darkMode": "Tema scuro",
     "notifications": "Notifiche",
-    "autoReroute": "Ricalcolo automatico percorso",
+    "autoReroute": "Ricalcolo automatico",
     "runReminders": "Promemoria corsa",
     "data": "Dati",
-    "reset": "Reset dati demo",
-    "resetConfirm": "Ripristinare tutti i dati demo?"
+    "reset": "Ripristina demo",
+    "resetConfirm": "Ripristinare tutti i dati demo?",
+    "metrics": "Tempo, passo e battito",
+    "private": "Le tue attività sono private."
   },
   "error": {
     "title": "Qualcosa è andato storto",

@@ -1,6 +1,6 @@
-import { Award, MoreVertical, UserMinus } from 'lucide-react'
+import { Award, Dice5, MoreVertical, UserMinus } from 'lucide-react'
 import ScreenHeader from '../components/ScreenHeader'
-import ActivityCard from '../components/ui/ActivityCard'
+import RouteCard from '../components/ui/RouteCard'
 import { t } from '../i18n'
 import { goBack } from '../router'
 import { useAppStore } from '../store/useAppStore'
@@ -42,31 +42,31 @@ export default function FriendProfileView({ friendId }) {
             {friend.initials}
           </span>
           <h2 className="text-xl font-extrabold">{friend.name}</h2>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-base-100 px-3 py-1 text-xs font-semibold shadow-sm">
+          {friend.demoPrivacy?.showBadges !== false && <span className="inline-flex items-center gap-1.5 rounded-full bg-base-100 px-3 py-1 text-xs font-semibold shadow-sm">
             <Award size={14} /> {t('friends.badgesVisible', { n: friend.badgeCount })}
-          </span>
+          </span>}
         </div>
 
         <section className="space-y-2.5">
           <h3 className="text-base font-bold">{t('friends.shared')}</h3>
+          {!friend.sharedActivities.length || friend.demoPrivacy ? (
+            <button className="btn btn-block min-h-11 rounded-xl bg-base-200 text-sm text-base-content/75 shadow-none"
+              onClick={() => actions.generateFriendActivities(friend.id)}>
+              <Dice5 size={16} /> {t('friends.demoGenerate')}
+            </button>
+          ) : null}
           {friend.sharedActivities.length === 0 ? (
             <p className="py-4 text-center text-sm text-base-content/55">{t('friends.noShared')}</p>
           ) : (
             <ul className="space-y-2">
               {friend.sharedActivities.map((act) => (
-                <ActivityCard
-                  key={act.id}
-                  title={act.title}
-                  date={act.date}
-                  distanceKm={act.distanceKm}
-                  durationSec={act.durationSec}
-                />
+                <li key={act.id}><RouteCard activity={act} friend={friend} /></li>
               ))}
             </ul>
           )}
         </section>
 
-        <button className="btn btn-outline btn-error btn-block min-h-12 rounded-2xl" onClick={remove}>
+        <button className="btn btn-outline btn-error btn-block min-h-12 rounded-full" onClick={remove}>
           <UserMinus size={18} /> {t('friends.remove')}
         </button>
       </div>

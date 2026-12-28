@@ -17,7 +17,7 @@ const RECALC_DURATION_MS = 2200
 export default function ActiveRunView({ routeId }) {
   const [state] = useAppStore()
   const isFree = routeId === 'free'
-  const route = isFree ? null : getRoute(routeId) ?? getRoute(state.routeId)
+  const route = isFree ? null : getRoute(routeId, state.tracks)
   if (!isFree && !route) {
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center gap-4 p-8">
@@ -88,10 +88,10 @@ function ActiveRun({ route, dark, autoReroute }) {
   }, [])
 
   useEffect(() => {
-    if (free || !autoReroute) return
+    if (free || arrived || totalKm < 1 || !autoReroute) return
     const id = setTimeout(triggerReroute, REROUTE_DELAY_MS)
     return () => clearTimeout(id)
-  }, [free, autoReroute, triggerReroute])
+  }, [free, arrived, totalKm, autoReroute, triggerReroute])
 
   useEffect(() => () => clearTimeout(recalcTimerRef.current), [])
 
@@ -105,14 +105,14 @@ function ActiveRun({ route, dark, autoReroute }) {
     } : {
       routeId: route.id,
       routeName: route.name,
-      distanceKm: Math.max(distanceKm, 0.1),
-      durationSec: Math.max(elapsedSec, 20),
+      distanceKm,
+      durationSec: elapsedSec,
       avgHr: 145 + Math.round(Math.random() * 10),
       lightingPct: route.lightingPct,
       fountains: route.fountains.length,
       detour: rerouted,
       extraKm: rerouted ? extraKm : 0,
-      path: activePath,
+      path: walkedPath,
     })
     navigate('/summary', { replace: true })
   }
@@ -168,7 +168,7 @@ function ActiveRun({ route, dark, autoReroute }) {
                   {recalculating ? t('run.onStreet', { street: REROUTE.street }) : t('run.ahead', { m: nextTurnM })}
                 </p>
               </div>
-              {rerouteState === 'idle' && (
+              {!arrived && totalKm >= 1 && rerouteState === 'idle' && (
                 <button
                   className="btn btn-ghost btn-circle btn-sm min-h-11 min-w-11 text-neutral-content/75"
                   onClick={triggerReroute}

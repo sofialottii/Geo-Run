@@ -120,3 +120,14 @@ body::-webkit-scrollbar,
   padding-bottom: calc(76px + max(0.75rem, env(safe-area-inset-bottom)));
   scroll-padding-bottom: calc(76px + max(0.75rem, env(safe-area-inset-bottom)));
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes preview-in {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+
+  .privacy-preview[open] .modal-box {
+    animation: preview-in 220ms ease-out;
+  }
+}

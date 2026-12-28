@@ -85,7 +85,6 @@ export const DEFAULT_SETTINGS = {
     visibility: 'friends', // 'onlyMe' | 'friends' | 'public'
     showMap: true,
     showPerf: true,
-    hideEndpoints: false,
     showBadges: true,
   },
   notifications: {

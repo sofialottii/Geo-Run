@@ -1,5 +1,6 @@
+import DistanceControl from '../components/DistanceControl'
 import { useEffect, useState } from 'react'
-import { Clock, Pencil, Play, RefreshCw, Star, Plus, Minus } from 'lucide-react'
+import { Clock, Pencil, Play, RefreshCw, Star } from 'lucide-react'
 import ScreenHeader from '../components/ScreenHeader'
 import RouteMap from '../components/RouteMap'
 import BottomSheet from '../components/ui/BottomSheet'
@@ -8,20 +9,20 @@ import { t } from '../i18n'
 import { navigate } from '../router'
 import { useAppStore } from '../store/useAppStore'
 import { formatKm, formatEstimate } from '../utils/format'
-import { estimateSeconds, getRoute, togglePreference } from '../utils/routes'
+import { getRoute, togglePreference } from '../utils/routes'
 
 function preferenceLabel(draft, key) {
   return t(`routes.${draft[key]}.${key}`)
 }
 
-export default function RouteDetailView({ routeId }) {
+export default function RouteDetailView({ routeId, generated }) {
   const [state, actions] = useAppStore()
   const [feedback, setFeedback] = useState(null)
   const [padding, setPadding] = useState(280)
-  const route = getRoute(routeId) ?? getRoute(state.routeId)
-  const saved = state.savedRouteIds.includes(route.id)
-  const draft = state.routeDraft?.routeId === route.id ? state.routeDraft : null
-  const result = feedback?.route.id === route.id ? feedback : null
+  const route = getRoute(routeId, state.tracks)
+  const saved = state.savedRouteIds.includes(route?.id)
+  const draft = state.routeDraft?.routeId === route?.id ? state.routeDraft : null
+  const result = feedback?.route.id === route?.id ? feedback : null
 
   useEffect(() => {
     if (!feedback) return
@@ -29,10 +30,12 @@ export default function RouteDetailView({ routeId }) {
     return () => clearTimeout(timer)
   }, [feedback])
 
+  if (!route) return <a className="btn m-5" href="#/">{t('flow.missing')} · {t('common.goHome')}</a>
+
   function regenerate() {
     const choice = actions.regenerateRoute()
     setFeedback({ ...choice, draft })
-    navigate(`/route/${choice.route.id}`, { replace: true })
+    navigate((generated ? '/generated/' : '/route/') + choice.route.id, { replace: true })
   }
 
   function start() {
@@ -70,7 +73,7 @@ export default function RouteDetailView({ routeId }) {
               </p>
             </div>
             <button className="btn btn-circle size-11 bg-base-200" aria-label={t('routes.edit')}
-              onClick={() => { setFeedback(null); actions.editRoute(route) }}>
+              onClick={() => { setFeedback(null); actions.editRoute(route, generated) }}>
               <Pencil size={17} />
             </button>
           </div>
@@ -102,22 +105,6 @@ export default function RouteDetailView({ routeId }) {
           {t(draft ? 'routes.regenerate' : 'routes.start')}
         </button>
       </BottomSheet>
-    </div>
-  )
-}
-
-function DistanceControl({ km, onChange }) {
-  return (
-    <div className="flex items-center justify-between text-center">
-      <button className="btn btn-circle size-11" aria-label={t('routes.decrease')} disabled={km <= 2}
-        onClick={() => onChange(Math.max(2, km - 0.5))}><Minus /></button>
-      <div aria-live="polite">
-        <p className="text-xs">{t('routes.distance')}</p>
-        <p className="text-2xl font-bold tabular-nums">{formatKm(km)} {t('common.km')}</p>
-        <p className="text-sm">≈ {formatEstimate(estimateSeconds(km))}</p>
-      </div>
-      <button className="btn btn-circle size-11" aria-label={t('routes.increase')} disabled={km >= 10}
-        onClick={() => onChange(Math.min(10, km + 0.5))}><Plus /></button>
     </div>
   )
 }

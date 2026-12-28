@@ -1,6 +1,7 @@
+import RunActions from '../components/RunActions'
 import { Activity, ChevronRight, CircleUser } from 'lucide-react'
 import ScreenHeader from '../components/ScreenHeader'
-import ActivityCard from '../components/ui/ActivityCard'
+import RouteCard from '../components/ui/RouteCard'
 import { t } from '../i18n'
 import { useAppStore } from '../store/useAppStore'
 import { formatKm, formatEstimate } from '../utils/format'
@@ -10,7 +11,7 @@ export default function HomeView() {
   const [state] = useAppStore()
   const route = getRoute(state.routeId)
   const friendLatest = state.friends.flatMap((f) =>
-    f.sharedActivities.slice(0, 1).map((a) => ({ ...a, title: f.name, initials: f.initials })),
+    f.sharedActivities.slice(0, 1).map((a) => ({ ...a, friend: f, title: f.name })),
   )
   const recent = [
     ...friendLatest.slice(0, 2),
@@ -30,11 +31,11 @@ export default function HomeView() {
 
       <div className="space-y-6 px-5 pt-2">
         <div className="space-y-1">
-          <h2 className="pt-2 text-3xl font-extrabold tracking-tight">{t('home.title')}</h2>
-          <p className="text-sm text-base-content/60">{t('app.subtitle')}</p>
+          <h2 className="pt-2 text-3xl font-extrabold tracking-tight">{t(route || recent.length ? 'home.title' : 'flow.start')}</h2>
+          <p className="text-sm text-base-content/60">{t(route ? 'app.subtitle' : 'flow.guest')}</p>
         </div>
 
-        <a
+        {route ? <a
           href={`#/route/${route.id}`}
           className="block rounded-3xl bg-primary p-5 text-primary-content shadow-xl transition-transform duration-200 active:scale-[0.98]"
         >
@@ -58,29 +59,18 @@ export default function HomeView() {
             <span>{t('home.openToday')}</span>
             <ChevronRight size={18} />
           </div>
-        </a>
+        </a> : <RunActions />}
 
         <section className="space-y-3">
           <div className="flex items-baseline justify-between">
             <h3 className="text-lg font-bold">{t('home.recent')}</h3>
-            <span className="text-[10px] font-bold tracking-wider uppercase text-base-content/50">{t('home.recentTag')}</span>
+            {state.runs.length > 0 && <a className="btn btn-ghost min-h-11" href="#/activities">{t('flow.all')}</a>}
           </div>
+          {!recent.length && <p className="text-sm">{t('flow.empty')}</p>}
           <ul className="space-y-2.5">
-            {recent.map((item) => {
-              const runRoute = item.routeId ? getRoute(item.routeId) : null
-              return (
-                <ActivityCard
-                  key={item.id}
-                  title={item.title}
-                  initials={item.initials}
-                  date={item.date}
-                  distanceKm={item.distanceKm}
-                  durationSec={item.durationSec}
-                  path={item.path ?? runRoute?.path}
-                  fountains={runRoute?.fountains}
-                />
-              )
-            })}
+            {recent.map((item) => (
+              <li key={item.id}><RouteCard activity={item} author={item.title} friend={item.friend} /></li>
+            ))}
           </ul>
         </section>
       </div>

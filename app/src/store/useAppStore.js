@@ -1,6 +1,7 @@
+import { normalizePrivacy, sharedActivity } from '../utils/privacy'
 import { useSyncExternalStore } from 'react'
 import {
-  BADGES,
+  BADGES, USER,
   DEFAULT_PREFS,
   DEFAULT_SETTINGS,
   SEED_EARNED_BADGES,
@@ -8,33 +9,51 @@ import {
   SEED_RUNS,
   SEED_SAVED_ROUTE_IDS,
 } from '../data/mockData'
-import { getRoute, pickRoute } from '../utils/routes'
+import { withDemoActivities } from '../utils/demoFriends'
+import { t } from '../i18n'
+import { recordActivity } from '../utils/activities'
+import { generateRoute, getRoute, pickRoute } from '../utils/routes'
 
-// Bump VERSION whenever state shape changes to discard stale localStorage.
+// Version 4 was the last demo-only format.
 const STORAGE_KEY = 'georun:state'
-const VERSION = 4
+const VERSION = 6
 
 const initialTheme = () =>
   window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'georun-dark' : 'georun-light'
 
-const createInitialState = () => ({
+const createInitialState = (demo = false) => ({
+  preferencesSet: demo,
+  profile: demo ? USER : null, tracks: {},
   version: VERSION,
   theme: initialTheme(),
-  routeId: DEFAULT_PREFS.routeId,
-  prefs: { sidewalkOnly: DEFAULT_PREFS.sidewalkOnly },
+  routeId: demo ? DEFAULT_PREFS.routeId : null,
+  prefs: { distanceKm: 5, lighting: false, fountains: false, sidewalkOnly: false },
   routeDraft: null,
-  savedRouteIds: [...SEED_SAVED_ROUTE_IDS],
+  savedRouteIds: demo ? [...SEED_SAVED_ROUTE_IDS] : [],
   currentRun: null, // { routeId } | { routeId: 'free' }
   lastRun: null,
-  runs: [...SEED_RUNS],
-  friends: [...SEED_FRIENDS],
-  earnedBadges: [...SEED_EARNED_BADGES],
+  runs: demo ? [...SEED_RUNS] : [],
+  friends: demo ? [...SEED_FRIENDS] : [],
+  earnedBadges: demo ? [...SEED_EARNED_BADGES] : [],
   privacy: { ...DEFAULT_SETTINGS.privacy },
   notifications: { ...DEFAULT_SETTINGS.notifications },
 })
 
-function validDraft(draft) {
-  return draft && getRoute(draft.routeId) && Number.isFinite(draft.distanceKm) &&
+function hydrate(data) {
+  const tracks = { ...data.tracks }
+  const normalize = run => recordActivity(run, tracks)
+  return {
+    ...data, tracks, version: VERSION,
+    runs: data.runs.map(normalize),
+    lastRun: data.lastRun && normalize(data.lastRun),
+    friends: data.friends.map(friend => ({
+      ...friend, sharedActivities: friend.sharedActivities.map(normalize),
+    })),
+  }
+}
+
+function validDraft(draft, tracks) {
+  return draft && getRoute(draft.routeId, tracks) && Number.isFinite(draft.distanceKm) &&
     draft.distanceKm >= 2 && draft.distanceKm <= 10 && typeof draft.sidewalkOnly === 'boolean' &&
     [draft.lighting, draft.fountains].every((value) => ['neutral', 'more', 'less'].includes(value))
 }
@@ -42,19 +61,29 @@ function validDraft(draft) {
 function load() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY))
-    if (saved?.version === VERSION) {
-      const base = createInitialState()
-      return {
+    if ([4, 5, VERSION].includes(saved?.version)) {
+      const base = createInitialState(saved.version === 4)
+      const data = {
         ...base,
         ...saved,
-        prefs: { sidewalkOnly: saved.prefs?.sidewalkOnly === true },
-        routeDraft: validDraft(saved.routeDraft) ? saved.routeDraft : null,
-        privacy: { ...base.privacy, ...saved.privacy },
+        preferencesSet: saved.preferencesSet ?? Boolean(saved.profile || base.profile),
+        prefs: { ...base.prefs, ...saved.prefs },
+        routeDraft: validDraft(saved.routeDraft, saved.tracks) ? saved.routeDraft : null,
+        version: VERSION,
+        privacy: normalizePrivacy({ ...base.privacy, ...saved.privacy }),
+        friends: (saved.friends ?? base.friends).map(friend => {
+          if (!friend.demoPrivacy) return friend
+          const demoPrivacy = normalizePrivacy(friend.demoPrivacy)
+          const sharedActivities = friend.sharedActivities.map(run =>
+            sharedActivity(run, demoPrivacy, t('friends.privateTitle'))).filter(Boolean)
+          return { ...friend, demoPrivacy, sharedActivities }
+        }),
         notifications: { ...base.notifications, ...saved.notifications },
       }
+      return saved.version === 4 ? hydrate(data) : data
     }
   } catch {
-    // Corrupted or blocked storage: fall back to fresh demo data.
+    // Corrupted or blocked storage: fall back to a clean guest session.
   }
   return createInitialState()
 }
@@ -83,10 +112,10 @@ const subscribe = (fn) => {
 export const actions = {
   toggleTheme: () => setState((s) => ({ theme: s.theme === 'georun-dark' ? 'georun-light' : 'georun-dark' })),
 
-  editRoute(route) {
+  editRoute(route, generated) {
     setState({ routeDraft: {
-      routeId: route.id,
-      distanceKm: Math.round(route.distanceKm * 10) / 10,
+      routeId: route.id, generated,
+      distanceKm: Math.min(10, Math.max(2, Math.round(route.distanceKm * 10) / 10)),
       lighting: 'neutral',
       fountains: 'neutral',
       sidewalkOnly: state.prefs.sidewalkOnly,
@@ -103,8 +132,8 @@ export const actions = {
 
   regenerateRoute() {
     const draft = state.routeDraft
-    const result = pickRoute(getRoute(draft.routeId), draft)
-    setState({ routeId: result.route.id, routeDraft: null, prefs: { sidewalkOnly: draft.sidewalkOnly } })
+    const result = pickRoute(getRoute(draft.routeId, state.tracks), draft)
+    setState({ routeDraft: null, routeId: draft.generated || !state.profile ? state.routeId : result.route.id })
     return result
   },
 
@@ -119,8 +148,16 @@ export const actions = {
 
   abandonRun: () => setState({ currentRun: null }),
 
-  finishRun: (run) =>
-    setState({ currentRun: null, lastRun: { id: `run-${Date.now()}`, date: new Date().toISOString(), ...run } }),
+  finishRun(run) {
+    const tracks = { ...state.tracks }
+    const lastRun = recordActivity({ id: `run-${Date.now()}`, date: new Date().toISOString(), ...run }, tracks)
+    setState({ currentRun: null, lastRun, tracks })
+  },
+
+  configure(prefs, name) {
+    const profile = name ? { name, initials: name[0].toUpperCase() } : state.profile
+    setState({ profile, prefs, preferencesSet: true, routeId: profile ? generateRoute(prefs).id : null })
+  },
 
   saveLastRun() {
     if (!state.lastRun) return
@@ -139,11 +176,14 @@ export const actions = {
     const trimmed = name.trim()
     if (!trimmed) return
     const id = `f-${Date.now()}`
-    setState((s) => ({
-      friends: [
-        { id, name: trimmed, initials: trimmed[0].toUpperCase(), badgeCount: 0, isNew: false, sharedActivities: [] },
-        ...s.friends,
-      ],
+    const friend = { id, name: trimmed, initials: trimmed[0].toUpperCase(), badgeCount: 0, isNew: false, sharedActivities: [] }
+    setState({ friends: [friend, ...state.friends] })
+  },
+
+  generateFriendActivities(id) {
+    setState(({ friends }) => ({
+      friends: friends.map(friend => friend.id === id
+        ? withDemoActivities(friend, friends, t('friends.privateTitle')) : friend),
     }))
   },
 
@@ -153,7 +193,7 @@ export const actions = {
 
   updateNotifications: (patch) => setState((s) => ({ notifications: { ...s.notifications, ...patch } })),
 
-  resetDemoData: () => setState(createInitialState()),
+  resetDemoData: (demo) => setState(hydrate(createInitialState(demo))),
 }
 
 export function useAppStore() {

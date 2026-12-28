@@ -1,24 +1,21 @@
 import { useState } from 'react'
-import { CircleUser, Play } from 'lucide-react'
+import { CircleUser } from 'lucide-react'
 import ScreenHeader from '../components/ScreenHeader'
 import RouteCard from '../components/ui/RouteCard'
-import { ROUTES } from '../data/mockData'
+import RunActions from '../components/RunActions'
 import { t } from '../i18n'
 import { useAppStore } from '../store/useAppStore'
 import { getRoute } from '../utils/routes'
 
-const FILTERS = ['all', 'saved', 'lit']
+const FILTERS = ['all', 'lit']
 
 export default function NewRunView() {
-  const [state, actions] = useAppStore()
+  const [state] = useAppStore()
   const [filter, setFilter] = useState('all')
   const recommended = getRoute(state.routeId)
 
-  const routes = ROUTES.map((r) => getRoute(r.id)).filter((r) => {
-    if (filter === 'saved') return state.savedRouteIds.includes(r.id)
-    if (filter === 'lit') return r.lightingPct >= 85
-    return true
-  })
+  const routes = state.savedRouteIds.map(id => getRoute(id, state.tracks))
+    .filter(route => route && (filter !== 'lit' || route.lightingPct >= 85))
 
   return (
     <div>
@@ -32,19 +29,12 @@ export default function NewRunView() {
       />
 
       <div className="space-y-5 px-5 pt-2">
-        <section className="space-y-2">
+        {recommended && <section className="space-y-2">
           <h2 className="text-xs font-bold tracking-wider uppercase text-base-content/55">{t('newRun.recommended')}</h2>
-          <RouteCard
-            route={recommended}
-            href={`#/route/${recommended.id}`}
-            saved={state.savedRouteIds.includes(recommended.id)}
-            onToggleSave={() => actions.toggleSavedRoute(recommended.id)}
-          />
-        </section>
+          <RouteCard route={recommended} />
+        </section>}
 
-        <a href="#/run/free" className="btn btn-primary btn-block min-h-12 rounded-2xl shadow-md">
-          <Play size={16} fill="currentColor" /> {t('newRun.freeRun')}
-        </a>
+        <RunActions />
 
         <section className="space-y-3">
           <div className="flex items-center justify-between">
@@ -57,7 +47,7 @@ export default function NewRunView() {
                 key={id}
                 type="button"
                 onClick={() => setFilter(id)}
-                className={`btn btn-sm min-h-9 rounded-full ${filter === id ? 'btn-primary' : 'btn-ghost bg-base-100'}`}
+                className={`btn btn-sm min-h-11 rounded-full ${filter === id ? 'btn-primary' : 'btn-ghost bg-base-100'}`}
               >
                 {t(`newRun.filters.${id}`)}
               </button>
@@ -65,17 +55,11 @@ export default function NewRunView() {
           </div>
 
           {routes.length === 0 ? (
-            <p className="py-6 text-center text-sm text-base-content/55">{t('newRun.empty')}</p>
+            <p className="py-6 text-center text-sm text-base-content/55">{t(state.savedRouteIds.length ? 'newRun.empty' : 'flow.saved')}</p>
           ) : (
             <div className="space-y-2.5">
               {routes.map((route) => (
-                <RouteCard
-                  key={route.id}
-                  route={route}
-                  href={`#/route/${route.id}`}
-                  saved={state.savedRouteIds.includes(route.id)}
-                  onToggleSave={() => actions.toggleSavedRoute(route.id)}
-                />
+                <RouteCard key={route.id} route={route} />
               ))}
             </div>
           )}
