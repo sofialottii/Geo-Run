@@ -3,7 +3,7 @@ import ScreenHeader from '../components/ScreenHeader'
 import ActivityCard from '../components/ui/ActivityCard'
 import { t } from '../i18n'
 import { useAppStore } from '../store/useAppStore'
-import { formatKm, formatMinutes } from '../utils/format'
+import { formatKm, formatEstimate } from '../utils/format'
 import { getRoute } from '../utils/routes'
 
 export default function HomeView() {
@@ -50,7 +50,7 @@ export default function HomeView() {
               <p className="text-xs opacity-65">{t('home.targetDist')}</p>
             </div>
             <div>
-              <p className="text-3xl font-extrabold tabular-nums">{formatMinutes(route.estimatedSec)} {t('common.min')}</p>
+              <p className="text-3xl font-extrabold tabular-nums">{formatEstimate(route.estimatedSec)}</p>
               <p className="text-xs opacity-65">{t('home.maxTime')}</p>
             </div>
           </div>

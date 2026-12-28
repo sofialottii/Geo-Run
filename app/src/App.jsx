@@ -13,7 +13,7 @@ import SettingsView from './views/SettingsView'
 const MAIN_TABS = ['/', '/runs', '/friends']
 
 function resolve(path) {
-  if (path.startsWith('/route/')) return <RouteDetailView key={path} routeId={decodeURIComponent(path.slice(7))} />
+  if (path.startsWith('/route/')) return <RouteDetailView routeId={decodeURIComponent(path.slice(7))} />
   if (path.startsWith('/run/')) return <ActiveRunView key={path} routeId={decodeURIComponent(path.slice(5))} />
   if (path.startsWith('/friend/')) return <FriendProfileView key={path} friendId={decodeURIComponent(path.slice(8))} />
   switch (path) {

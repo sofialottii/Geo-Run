@@ -70,10 +70,6 @@ export const ROUTES = [
 
 export const DEFAULT_PREFS = {
   routeId: 'ippodromo',
-  availableMin: 30,
-  distanceKm: 5,
-  minLightingPct: 80,
-  minFountains: 2,
   sidewalkOnly: false,
 }
 

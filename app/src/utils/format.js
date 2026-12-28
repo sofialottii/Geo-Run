@@ -1,3 +1,5 @@
+import { t } from '../i18n/index.js'
+
 const LOCALE = 'it-IT'
 
 export const formatKm = (km) => km.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
@@ -13,7 +15,15 @@ export function formatDuration(totalSec) {
 export const formatPace = (secPerKm) =>
   Number.isFinite(secPerKm) && secPerKm > 0 ? formatDuration(secPerKm) : '--:--'
 
-export const formatMinutes = (sec) => Math.round(sec / 60)
+export function formatEstimate(seconds) {
+  const total = Math.round(seconds / 60)
+  const hours = Math.floor(total / 60)
+  const minutes = total % 60
+  return [
+    hours && `${hours} ${t('common.hour')}`,
+    minutes && `${minutes} ${t('common.min')}`,
+  ].filter(Boolean).join(' ')
+}
 
 export const formatDate = (iso) =>
   new Date(iso).toLocaleDateString(LOCALE, { weekday: 'short', day: 'numeric', month: 'short' })

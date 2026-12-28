@@ -1,7 +1,7 @@
 import { Clock, Star, Sun, Droplets, Car } from 'lucide-react'
 import MiniRouteMap from './MiniRouteMap'
 import { t } from '../../i18n'
-import { formatKm, formatMinutes } from '../../utils/format'
+import { formatKm, formatEstimate } from '../../utils/format'
 
 // Compact route card with right-anchored inline SVG mini-map and prominent Lighting / Fountains / Traffic.
 export default function RouteCard({ route, saved = false, onToggleSave, href }) {
@@ -12,7 +12,7 @@ export default function RouteCard({ route, saved = false, onToggleSave, href }) 
           <p className="truncate text-sm font-extrabold">{route.name}</p>
           <p className="mt-0.5 flex items-center gap-1 text-[11px] text-base-content/60">
             <Clock size={11} />
-            {formatKm(route.distanceKm)} {t('common.km')} · ~{formatMinutes(route.estimatedSec)} {t('common.min')}
+            {formatKm(route.distanceKm)} {t('common.km')} · ~{formatEstimate(route.estimatedSec)}
           </p>
         </div>
 

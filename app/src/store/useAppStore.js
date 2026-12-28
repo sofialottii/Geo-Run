@@ -8,7 +8,7 @@ import {
   SEED_RUNS,
   SEED_SAVED_ROUTE_IDS,
 } from '../data/mockData'
-import { pickRoute } from '../utils/routes'
+import { getRoute, pickRoute } from '../utils/routes'
 
 // Bump VERSION whenever state shape changes to discard stale localStorage.
 const STORAGE_KEY = 'georun:state'
@@ -21,13 +21,8 @@ const createInitialState = () => ({
   version: VERSION,
   theme: initialTheme(),
   routeId: DEFAULT_PREFS.routeId,
-  prefs: {
-    availableMin: DEFAULT_PREFS.availableMin,
-    distanceKm: DEFAULT_PREFS.distanceKm,
-    minLightingPct: DEFAULT_PREFS.minLightingPct,
-    minFountains: DEFAULT_PREFS.minFountains,
-    sidewalkOnly: DEFAULT_PREFS.sidewalkOnly,
-  },
+  prefs: { sidewalkOnly: DEFAULT_PREFS.sidewalkOnly },
+  routeDraft: null,
   savedRouteIds: [...SEED_SAVED_ROUTE_IDS],
   currentRun: null, // { routeId } | { routeId: 'free' }
   lastRun: null,
@@ -38,6 +33,12 @@ const createInitialState = () => ({
   notifications: { ...DEFAULT_SETTINGS.notifications },
 })
 
+function validDraft(draft) {
+  return draft && getRoute(draft.routeId) && Number.isFinite(draft.distanceKm) &&
+    draft.distanceKm >= 2 && draft.distanceKm <= 10 && typeof draft.sidewalkOnly === 'boolean' &&
+    [draft.lighting, draft.fountains].every((value) => ['neutral', 'more', 'less'].includes(value))
+}
+
 function load() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY))
@@ -46,7 +47,8 @@ function load() {
       return {
         ...base,
         ...saved,
-        prefs: { ...base.prefs, ...saved.prefs },
+        prefs: { sidewalkOnly: saved.prefs?.sidewalkOnly === true },
+        routeDraft: validDraft(saved.routeDraft) ? saved.routeDraft : null,
         privacy: { ...base.privacy, ...saved.privacy },
         notifications: { ...base.notifications, ...saved.notifications },
       }
@@ -81,12 +83,29 @@ const subscribe = (fn) => {
 export const actions = {
   toggleTheme: () => setState((s) => ({ theme: s.theme === 'georun-dark' ? 'georun-light' : 'georun-dark' })),
 
-  updatePrefs: (patch) => setState((s) => ({ prefs: { ...s.prefs, ...patch } })),
+  editRoute(route) {
+    setState({ routeDraft: {
+      routeId: route.id,
+      distanceKm: Math.round(route.distanceKm * 10) / 10,
+      lighting: 'neutral',
+      fountains: 'neutral',
+      sidewalkOnly: state.prefs.sidewalkOnly,
+    } })
+  },
+
+  updateDraft: (patch) => setState({ routeDraft: { ...state.routeDraft, ...patch } }),
+
+  cancelEdit(routeId) {
+    if (!state.routeDraft || state.routeDraft.routeId !== routeId) return false
+    setState({ routeDraft: null })
+    return true
+  },
 
   regenerateRoute() {
-    const { route, exact } = pickRoute(state.prefs)
-    setState({ routeId: route.id })
-    return { routeId: route.id, exact }
+    const draft = state.routeDraft
+    const result = pickRoute(getRoute(draft.routeId), draft)
+    setState({ routeId: result.route.id, routeDraft: null, prefs: { sidewalkOnly: draft.sidewalkOnly } })
+    return result
   },
 
   toggleSavedRoute: (id) =>

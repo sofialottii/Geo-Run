@@ -15,15 +15,16 @@
     "min": "min",
     "you": "Tu",
     "goHome": "Torna alla home",
-    "save": "Salva"
+    "save": "Salva",
+    "hour": "h"
   },
   "home": {
     "title": "Attività di oggi",
     "pill": "IL MIO ALLENAMENTO",
     "todayCard": "Corsa di oggi",
     "status": "IN PROGRAMMA",
-    "targetDist": "Distanza obiettivo",
-    "maxTime": "Tempo massimo",
+    "targetDist": "Distanza",
+    "maxTime": "Tempo stimato",
     "openToday": "Apri la corsa di oggi",
     "recent": "Attività recenti",
     "recentTag": "ULTIME CORSE"
@@ -44,16 +45,13 @@
   "routes": {
     "header": "Percorso",
     "preview": "ANTEPRIMA",
-    "estimated": "{n} min stimati · {km} km · ↑ {elev} m",
-    "timeQuestion": "Quanto tempo hai?",
-    "timeOption": "Entro {n} min",
-    "edit": "Modifica parametri",
+    "estimated": "{km} km · {time} stimati · ↑ {elev} m",
+    "edit": "Modifica percorso",
     "distance": "Distanza",
     "lighting": "Illuminato",
     "fountains": "Fontanelle",
     "sidewalk": "Solo marciapiedi",
     "regenerate": "Rigenera percorso",
-    "approx": "Mostro il percorso più vicino",
     "start": "Inizia percorso",
     "air": "Qualità aria",
     "traffic": "Traffico",
@@ -62,7 +60,26 @@
       "excellent": "Ottima",
       "good": "Buona",
       "poor": "Scarsa"
-    }
+    },
+    "preferences": "Preferenze percorso",
+    "increase": "Aumenta distanza",
+    "decrease": "Riduci distanza",
+    "more": {
+      "lighting": "Più illuminazione",
+      "fountains": "Più fontanelle"
+    },
+    "less": {
+      "lighting": "Meno illuminazione",
+      "fountains": "Meno fontanelle"
+    },
+    "hint": "Usa + o − rispetto al percorso attuale.",
+    "updated": "Percorso aggiornato",
+    "same": "Il percorso attuale è già il più adatto alle tue preferenze.",
+    "gap": "Richiesti {requested} km, proposti {actual} km.",
+    "missed": "Preferenze non soddisfatte",
+    "points": "punti",
+    "lightShort": "Luce",
+    "sidewalkHint": "Almeno il 90% su marciapiede"
   },
   "run": {
     "leave": "Abbandonare la corsa?",

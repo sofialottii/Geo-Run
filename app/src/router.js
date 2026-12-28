@@ -71,6 +71,12 @@ function onTraversal() {
   const path = pathFromUrl()
   let page = history.state?.geoRun
   if (page?.key === current.key && path === current.path) return
+  // Back dismisses an open editor before leaving its preview.
+  if (current.path.startsWith('/route/') && page?.depth < current.depth &&
+      actions.cancelEdit(current.path.slice(7))) {
+    write(current, false)
+    return
+  }
   // A run can only be resumed while its HUD is mounted. Leaving a
   // summary saves it, so neither screen is valid on a later traversal.
   if (page?.path === path && (path.startsWith('/run/') || path === '/summary')) {
