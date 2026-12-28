@@ -8,6 +8,13 @@ export const USER = {
   initials: 'T',
 }
 
+// Demo movement only. This loop is never offered as a planned route.
+export const FREE_RUN_CIRCUIT = [
+  [44.1400, 12.2470], [44.1411, 12.2486], [44.1418, 12.2479],
+  [44.1429, 12.2496], [44.1441, 12.2478], [44.1436, 12.2468],
+  [44.1442, 12.2456], [44.1426, 12.2439], [44.1400, 12.2470],
+]
+
 export const ROUTES = [
   {
     id: 'giardini',

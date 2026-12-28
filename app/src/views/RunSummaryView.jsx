@@ -10,6 +10,7 @@ import { formatDuration, formatKm, formatPace } from '../utils/format'
 import { getRoute } from '../utils/routes'
 
 function buildInsight(run, previousRuns) {
+  previousRuns = previousRuns.filter((item) => item.distanceKm > 0)
   if (!previousRuns.length || run.distanceKm <= 0) return t('summary.aiFirst')
   const pace = (r) => r.durationSec / r.distanceKm
   const avg = previousRuns.reduce((sum, r) => sum + pace(r), 0) / previousRuns.length
@@ -41,8 +42,8 @@ export default function RunSummaryView() {
   return (
     <div className="relative min-h-dvh">
       <RouteMap
-        path={run.path ?? route.path}
-        fountains={route.fountains}
+        path={run.path ?? route?.path}
+        fountains={route?.fountains}
         endMarker
         dark={state.theme === 'georun-dark'}
         paddingBottom={420}
@@ -53,7 +54,7 @@ export default function RunSummaryView() {
         onBack={saveHome}
         closeIcon
         floating
-        right={
+        right={route && (
           <button
             className="btn btn-ghost btn-circle btn-sm min-h-11 min-w-11"
             onClick={() => actions.toggleSavedRoute(run.routeId)}
@@ -61,7 +62,7 @@ export default function RunSummaryView() {
           >
             <Star size={20} fill={saved ? 'currentColor' : 'none'} />
           </button>
-        }
+        )}
       />
 
       <BottomSheet>
@@ -85,12 +86,12 @@ export default function RunSummaryView() {
           </div>
         </dl>
 
-        <EnvStatRow
+        {route && <EnvStatRow
           lightingPct={run.lightingPct}
           fountains={run.fountains}
           air={route.air}
           trafficPct={route.trafficPct}
-        />
+        />}
 
         <div className="flex items-start gap-2.5 rounded-2xl bg-base-200/80 px-3 py-2.5 text-xs">
           <Sparkles size={15} className="mt-0.5 shrink-0" />

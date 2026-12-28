@@ -37,7 +37,9 @@ export default function PrivacyPreviewCard({ privacy, sampleRun, badgeCount }) {
             ? t('settings.mapHidden')
             : privacy.hideEndpoints
               ? t('settings.endpointsMasked')
-              : `${sampleRun?.lightingPct ?? 85}% · ${sampleRun?.fountains ?? 2} fontanelle`}
+              : sampleRun?.routeId === 'free'
+                ? t('run.freeName')
+                : `${sampleRun?.lightingPct ?? 85}% · ${sampleRun?.fountains ?? 2} fontanelle`}
         </span>
         {privacy.showBadges && (
           <span className="inline-flex items-center gap-1">

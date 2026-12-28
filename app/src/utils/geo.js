@@ -81,3 +81,15 @@ export function buildDetour(path, fraction = 0.55, offsetKm = 0.15) {
     path: [...path.slice(0, i), a2, b2, ...path.slice(i)],
   }
 }
+
+// Keep only completed corners and the current position, even on repeated laps.
+export function circuitTrace(circuit, distanceKm) {
+  const length = pathLengthKm(circuit)
+  if (distanceKm <= 0 || !length) return circuit.slice(0, 1)
+  const laps = Math.floor(distanceKm / length)
+  const trace = [circuit[0]]
+  for (let i = 0; i < laps; i++) trace.push(...circuit.slice(1))
+  const remainder = distanceKm - laps * length
+  if (remainder > 0) trace.push(...pathUpToKm(circuit, remainder).slice(1))
+  return trace
+}

@@ -78,10 +78,23 @@ export default function RouteMap({
     const layers = layersRef.current
     if (!layers) return
     layers.clearLayers()
-    if (!path?.length) return
+    if (!path?.length && !walkedPath?.length) return
 
     const ink = dark ? '#b9ef68' : '#2f8053'
     const muted = dark ? '#8ca896' : '#769182'
+
+    if (!path?.length) {
+      // Free runs have no future geometry, POIs or destination.
+      if (walkedPath.length > 1) {
+        L.polyline(walkedPath, { color: ink, weight: 5, lineJoin: 'round' }).addTo(layers)
+        L.marker(walkedPath[0], { icon: startIcon('&#9873;', dark) }).addTo(layers)
+      }
+      if (!fittedRef.current) {
+        mapRef.current.setView(runner, 16, { animate: false })
+        fittedRef.current = true
+      }
+      return
+    }
 
     if (previewPath?.length) {
       L.polyline(previewPath, { color: ink, weight: 5, opacity: 0.9, dashArray: '8 8', lineJoin: 'round' }).addTo(layers)
@@ -94,11 +107,12 @@ export default function RouteMap({
       L.polyline(walkedPath, { color: muted, weight: 5, opacity: 0.9, lineJoin: 'round' }).addTo(layers)
     }
 
-    L.marker(path[0], { icon: startIcon(endMarker ? '&#10003;' : '&#9873;', dark) }).addTo(layers)
+    L.marker(endMarker ? path.at(-1) : path[0], { icon: startIcon(endMarker ? '&#10003;' : '&#9873;', dark) }).addTo(layers)
     fountains.forEach((p) => L.marker(p, { icon: fountainIcon(dark) }).addTo(layers))
 
     if (!followRunner) {
       mapRef.current.fitBounds(L.latLngBounds(path), {
+        maxZoom: 17,
         paddingTopLeft: [36, paddingTop],
         paddingBottomRight: [36, paddingBottom],
         animate: false,
