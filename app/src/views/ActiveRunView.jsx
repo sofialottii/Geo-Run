@@ -1,11 +1,12 @@
+import RunDrawer from '../components/RunDrawer'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ChevronLeft, ArrowUp, Clock, Pause, Play, Square, Shuffle, CornerUpRight, ChevronDown } from 'lucide-react'
+import { ChevronLeft, ArrowUp, Clock, Shuffle, CornerUpRight } from 'lucide-react'
 import RouteMap from '../components/RouteMap'
 import { REROUTE, USER_PACE_SEC_PER_KM } from '../data/mockData'
 import { t } from '../i18n'
 import { goBack, navigate, protectRun } from '../router'
 import { useAppStore } from '../store/useAppStore'
-import { formatDuration, formatKm, formatPace } from '../utils/format'
+import { formatKm } from '../utils/format'
 import { buildDetour, kmToNextTurn, pathLengthKm, pathUpToKm, pointAtKm } from '../utils/geo'
 import { getRoute } from '../utils/routes'
 
@@ -51,7 +52,6 @@ function ActiveRun({ route, dark, autoReroute }) {
 
   const [elapsedSec, setElapsedSec] = useState(0)
   const [paused, setPaused] = useState(false)
-  const [drawerOpen, setDrawerOpen] = useState(true)
   const [rerouteState, setRerouteState] = useState('idle') // idle | recalculating | rerouted
   const recalcTimerRef = useRef(null)
 
@@ -164,69 +164,22 @@ function ActiveRun({ route, dark, autoReroute }) {
         </div>
       </div>
 
-      {/* Collapsible bottom HUD drawer */}
-      <div className="fixed inset-x-0 bottom-0 z-10 mx-auto max-w-[430px] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        <div className="rounded-3xl border border-base-300/60 bg-base-100/90 shadow-xl backdrop-blur-md transition-all duration-300">
-          <button
-            type="button"
-            onClick={() => setDrawerOpen((o) => !o)}
-            aria-expanded={drawerOpen}
-            className="flex min-h-11 w-full items-center justify-between px-4 pt-2.5 pb-2"
-          >
-            <span className="h-1 w-10 rounded-full bg-base-300" aria-hidden="true" />
-            <span className="flex items-center gap-2 text-xs font-bold tabular-nums text-base-content/70">
-              {!drawerOpen && `${formatDuration(elapsedSec)} · ${formatKm(distanceKm)} ${t('common.km')}`}
-              <ChevronDown size={16} className={`transition-transform duration-300 ${drawerOpen ? '' : 'rotate-180'}`} />
-            </span>
-          </button>
-
-          <div
-            className={`grid transition-all duration-300 ease-out ${drawerOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
-          >
-            <div className="overflow-hidden">
-              <div className="max-h-[60dvh] space-y-3 overflow-y-auto px-4 pb-4">
-                {rerouted && (
-                  <div className="flex items-center gap-2.5 rounded-2xl bg-base-200/90 px-3 py-2 text-xs">
-                    <CornerUpRight size={16} className="shrink-0" />
-                    <div>
-                      <p className="font-bold">{t('run.detourActive')}</p>
-                      <p className="text-base-content/60">{t('run.detourDelta', { km: formatKm(extraKm) })}</p>
-                    </div>
-                  </div>
-                )}
-
-                <dl className="grid grid-cols-3 gap-2 rounded-2xl bg-base-200/80 p-3 text-center">
-                  <div>
-                    <dd className="text-xl font-extrabold tabular-nums">{formatDuration(elapsedSec)}</dd>
-                    <dt className="text-[10px] text-base-content/55">{t('run.elapsed')}</dt>
-                  </div>
-                  <div>
-                    <dd className="text-xl font-extrabold tabular-nums">{formatKm(distanceKm)} {t('common.km')}</dd>
-                    <dt className="text-[10px] text-base-content/55">{t('run.distance')}</dt>
-                  </div>
-                  <div>
-                    <dd className="text-xl font-extrabold tabular-nums">{formatPace(distanceKm ? elapsedSec / distanceKm : NaN)}</dd>
-                    <dt className="text-[10px] text-base-content/55">{t('run.pace')}</dt>
-                  </div>
-                </dl>
-
-                <p className="flex items-center gap-1.5 px-1 text-xs font-medium text-base-content/70">
-                  <Clock size={13} /> {arrived ? t('run.arrived') : t('run.remaining', { n: remainingMin })}
-                </p>
-
-                <div className="grid grid-cols-2 gap-2">
-                  <button className="btn btn-outline min-h-12 rounded-2xl" onClick={() => setPaused((p) => !p)}>
-                    {paused ? <Play size={16} /> : <Pause size={16} />} {t(paused ? 'run.resume' : 'run.pause')}
-                  </button>
-                  <button className="btn btn-primary min-h-12 rounded-2xl" onClick={finish}>
-                    <Square size={14} fill="currentColor" /> {t('run.finish')}
-                  </button>
-                </div>
-              </div>
+      <RunDrawer elapsedSec={elapsedSec} distanceKm={distanceKm} paused={paused}
+        onTogglePause={() => setPaused((p) => !p)} onFinish={finish}>
+        {rerouted && (
+          <div className="flex items-center gap-2.5 rounded-2xl bg-base-200/90 px-3 py-2 text-xs">
+            <CornerUpRight size={16} className="shrink-0" />
+            <div>
+              <p className="font-bold">{t('run.detourActive')}</p>
+              <p className="text-base-content/60">{t('run.detourDelta', { km: formatKm(extraKm) })}</p>
             </div>
           </div>
-        </div>
-      </div>
+        )}
+
+        <p className="flex items-center gap-1.5 px-1 text-xs font-medium text-base-content/70">
+          <Clock size={13} /> {arrived ? t('run.arrived') : t('run.remaining', { n: remainingMin })}
+        </p>
+      </RunDrawer>
     </div>
   )
 }
