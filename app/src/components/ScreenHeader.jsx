@@ -4,7 +4,7 @@ import { t } from '../i18n'
 import logoMaskUrl from '../assets/georun-logo.png'
 
 // Reusable top bar for main tabs (title + right action) and sub-screens (back/close + title + right action).
-export default function ScreenHeader({ title, backTo, onBack, closeIcon = false, right, floating = false }) {
+export default function ScreenHeader({ title, showLogo = false, backTo, onBack, closeIcon = false, right, floating = false }) {
   const Icon = closeIcon ? X : ChevronLeft
   const hasBack = backTo !== undefined || onBack
 
@@ -20,9 +20,9 @@ export default function ScreenHeader({ title, backTo, onBack, closeIcon = false,
         </button>
       )}
       <h1 className={`flex min-w-0 flex-1 items-center gap-2 font-extrabold tracking-tight ${floating ? 'text-base' : 'text-xl'}`}>
-        <span
+        {showLogo && <span
           aria-hidden="true"
-          className={`${floating ? 'size-5' : 'size-6'} shrink-0 bg-current`}
+          className="size-6 shrink-0 bg-current"
           style={{
             maskImage: `url("${logoMaskUrl}")`,
             WebkitMaskImage: `url("${logoMaskUrl}")`,
@@ -33,7 +33,7 @@ export default function ScreenHeader({ title, backTo, onBack, closeIcon = false,
             maskRepeat: 'no-repeat',
             WebkitMaskRepeat: 'no-repeat',
           }}
-        />
+        />}
         <span className="truncate">{title}</span>
       </h1>
       {right}

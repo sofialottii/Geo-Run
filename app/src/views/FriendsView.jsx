@@ -9,7 +9,7 @@ export default function FriendsView() {
   const [query, setQuery] = useState('')
 
   if (!state.profile) return (
-    <div><ScreenHeader title={t('friends.header')} />
+    <div><ScreenHeader showLogo title={t('friends.header')} />
       <div className="space-y-4 p-5 text-center">
         <p>{t('flow.friends')}</p>
         <a className="btn btn-primary min-h-12" href="#/profile">{t('flow.setup')}</a>
@@ -29,7 +29,7 @@ export default function FriendsView() {
 
   return (
     <div>
-      <ScreenHeader title={t('friends.header')} />
+      <ScreenHeader showLogo title={t('friends.header')} />
 
       <div className="space-y-4 px-5 pt-2">
         <label className="input input-bordered flex min-h-12 w-full items-center gap-2 rounded-2xl bg-base-100">
