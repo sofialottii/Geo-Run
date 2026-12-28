@@ -16,7 +16,7 @@ export const formatPace = (secPerKm) =>
   Number.isFinite(secPerKm) && secPerKm > 0 ? formatDuration(secPerKm) : '--:--'
 
 export function formatEstimate(seconds) {
-  const total = Math.round(seconds / 60)
+  const total = Math.max(1, Math.round(seconds / 60))
   const hours = Math.floor(total / 60)
   const minutes = total % 60
   return [
